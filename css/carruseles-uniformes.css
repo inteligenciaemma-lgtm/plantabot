@@ -1,0 +1,130 @@
+/* Fuerza el mismo tamaño para todas las imágenes de los carruseles de servicios */
+.carousel-inner img {
+    width: 100% !important;
+    height: 300px !important;
+    object-fit: contain !important;
+    object-position: center !important;
+    background: transparent !important;
+    border-radius: 12px;
+    box-shadow: none !important;
+    border: none !important;
+    transition: none;
+    margin: 0 auto;
+    display: block;
+}
+
+.carousel-inner img:hover {
+    box-shadow: none;
+    border: none;
+}
+
+
+.carruseles-en-fila {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0.2rem;
+    justify-content: center;
+    align-items: stretch;
+    background: transparent;
+}
+.carrusel-col {
+    flex: 0 0 32%;
+    max-width: 32%;
+    min-width: 220px;
+    margin-bottom: 0 !important;
+    padding-left: 0.05rem !important;
+    padding-right: 0.05rem !important;
+    background: transparent !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+@media (max-width: 991px) {
+    .carruseles-en-fila {
+        flex-wrap: wrap;
+    }
+    .carrusel-col {
+        flex: 0 0 48%;
+        max-width: 48%;
+        min-width: 180px;
+        margin-bottom: 0.5rem !important;
+    }
+}
+@media (max-width: 767px) {
+    .carruseles-en-fila {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    .carrusel-col {
+        flex: 0 0 100%;
+        max-width: 100%;
+        min-width: 140px;
+        margin-bottom: 0.5rem !important;
+    }
+}
+
+.carousel-inner img {
+    width: 100% !important;
+    height: 300px !important;
+    object-fit: cover !important;
+    object-position: center !important;
+    background: transparent !important;
+    border-radius: 16px;
+    box-shadow: none !important;
+    border: none !important;
+    transition: none;
+    margin: 0 auto;
+    display: block;
+}
+
+.carousel-inner img:hover {
+    box-shadow: none;
+    border: none;
+}
+
+.flecha-sobre {
+    position: absolute;
+    top: 12px;
+    z-index: 10;
+    width: 2.5rem;
+    height: 2.5rem;
+    opacity: 1 !important;
+}
+.carousel-control-prev.flecha-sobre {
+    left: 14px;
+}
+.carousel-control-next.flecha-sobre {
+    right: 14px;
+}
+.carousel-control-prev-icon, .carousel-control-next-icon {
+    background-color: #2d7a3e !important;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.13);
+    width: 2.5rem;
+    height: 2.5rem;
+    opacity: 1 !important;
+    filter: none;
+}
+.carousel-control-prev, .carousel-control-next {
+    width: 2.5rem;
+    height: 2.5rem;
+    top: 12px;
+    transform: none;
+    bottom: unset;
+    z-index: 2;
+}
+.carousel-control-prev {
+    left: 10px;
+}
+.carousel-control-next {
+    right: 10px;
+}
+
+
+
+@media (max-width: 767px) {
+  .carousel-inner img {
+    height: 300px !important;
+  }
+}

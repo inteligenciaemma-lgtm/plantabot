@@ -1,0 +1,25 @@
+# He quitado la línea 'version' como sugiere la advertencia.
+# También volví a nombrar el servicio a 'plantaviva-web' para consistencia, pero puedes cambiarlo si quieres.
+
+services:
+  plantabot-web:
+    image: nginx:alpine
+    container_name: plantabot-web
+    restart: unless-stopped
+    volumes:
+      - /var/www/plantabot.com:/usr/share/nginx/html:ro
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.plantabotcom-1-web.rule=Host(`plantabot.com`, `www.plantabot.com`)"
+      - "traefik.http.routers.plantabotcom-1-web.entrypoints=web"
+      - "traefik.http.routers.plantabotcom-1-web.service=plantabotcom-1-web"
+      - "traefik.http.services.plantabotcom-1-web.loadbalancer.server.port=80"
+    networks:
+      - dokploy-network
+
+# ----- ESTE ES EL BLOQUE QUE PROBABLEMENTE FALTABA -----
+# Declara la red a nivel del proyecto de Compose.
+networks:
+  dokploy-network:
+    # Le dice a Compose que esta red ya existe y no debe intentar crearla.
+    external: true

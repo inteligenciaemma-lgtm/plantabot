@@ -1,0 +1,1052 @@
+{
+  "name": "Documentos_whatsapp",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "c8634c0d-244d-4e50-9f81-bd7b7c9617f0",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -96,
+        0
+      ],
+      "id": "d97291ea-f093-4533-85ef-d2974b29a235",
+      "name": "Webhook",
+      "webhookId": "c8634c0d-244d-4e50-9f81-bd7b7c9617f0"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.data.message.documentMessage.mimetype }}",
+                    "rightValue": "image/jpeg",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "2c495f5b-a3b7-46dc-aea1-be339327b6cd"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "IMAGEN"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "2849a264-dbd4-40d8-ba27-c5b7f102dd18",
+                    "leftValue": "={{ $json.body.data.message.documentMessage.mimetype }}",
+                    "rightValue": "application/pdf",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": "={{ true }}",
+              "outputKey": "PDF"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "621d3ff7-9f8d-4835-84e1-6fb513b923ad",
+                    "leftValue": "={{ $json.body.data.message.documentMessage.mimetype }}",
+                    "rightValue": "image/png",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "IMAGEN PNG"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        64,
+        0
+      ],
+      "id": "87e669bc-b12f-49d9-805e-7ba952d05aff",
+      "name": "Switch"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        304,
+        176
+      ],
+      "id": "5c046d92-863f-461e-b509-4eca6a16ad5e",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "resource": "chat-api",
+        "operation": "get-media-base64",
+        "instanceName": "Aula Inteligencia",
+        "messageId": "={{ $('Webhook').item.json.body.data.key.id }}"
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        304,
+        -112
+      ],
+      "id": "3dbcd5aa-6ef6-468c-b25b-dabd211674b1",
+      "name": "Obter m dia em base64",
+      "credentials": {
+        "evolutionApi": {
+          "id": "SQ5ewONVusacKMPi",
+          "name": "EvolutionAula Inteligente"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "data.base64",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        512,
+        -128
+      ],
+      "id": "08a81435-c3b9-4c4b-b899-ab35f8917583",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "inputText": "={{ $json.content }}",
+        "categories": {
+          "categories": [
+            {
+              "category": "COMPROBANTE",
+              "description": "Si es un comprobante de pago, factura o ticket"
+            }
+          ]
+        },
+        "options": {
+          "fallback": "other"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.textClassifier",
+      "typeVersion": 1.1,
+      "position": [
+        1376,
+        0
+      ],
+      "id": "de676944-3eef-4714-afc4-afd88da8e53f",
+      "name": "Text Classifier"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1360,
+        192
+      ],
+      "id": "dc4956e6-5e67-4ea4-9d67-9fa0fa9d9f81",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "a1qnS67u1DGeMZfN",
+          "name": "OpenAi Agente API$"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1728,
+        160
+      ],
+      "id": "29f9389b-0183-4965-bffb-b256bfbb1f13",
+      "name": "No Operation, do nothing1"
+    },
+    {
+      "parameters": {
+        "resource": "chat-api",
+        "operation": "get-media-base64",
+        "instanceName": "Aula Inteligencia",
+        "messageId": "={{ $('Webhook').item.json.body.data.key.id }}"
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        304,
+        32
+      ],
+      "id": "317dd7ca-28f6-4b79-b105-1267d8247cf8",
+      "name": "Obter m dia em base",
+      "credentials": {
+        "evolutionApi": {
+          "id": "SQ5ewONVusacKMPi",
+          "name": "EvolutionAula Inteligente"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "data.base64",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        512,
+        32
+      ],
+      "id": "16dfeb57-3362-4307-ac6c-e87de59f69eb",
+      "name": "Convert to File1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.cloud.llamaindex.ai/api/v1/parsing/upload",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Content-Type",
+              "value": "multipart/form-data"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "parse_mode",
+              "value": "parse_page_without_llm"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        672,
+        0
+      ],
+      "id": "34b3af4a-f233-4aa3-87ee-ac7a8a36a059",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "gEo8CIBun1h3LyjZ",
+          "name": "Header Auth LLAMA"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "51c13d7d-3cd2-411d-bf01-afed0fb83209",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "SUCCESS",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        944,
+        0
+      ],
+      "id": "6dd5f698-5b22-4747-898f-16ce63bf2769",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.cloud.llamaindex.ai/api/v1/parsing/job/{{$json.id}}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Content-Type",
+              "value": "multipart/form-data"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        816,
+        0
+      ],
+      "id": "b3ae21e0-f1df-4b81-83ee-245f1f273e66",
+      "name": "POLICIA",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "gEo8CIBun1h3LyjZ",
+          "name": "Header Auth LLAMA"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1104,
+        144
+      ],
+      "id": "2db2ec71-90d3-4b5b-81c9-4239f502321a",
+      "name": "Wait",
+      "webhookId": "5224701b-9592-47ef-8b9b-69173b30812d"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.cloud.llamaindex.ai/api/v1/parsing/job/{{$('POLICIA').item.json.id}}/result/raw/text",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1104,
+        0
+      ],
+      "id": "3467e561-be51-42e0-82a6-77a838713d69",
+      "name": "POLICIA1",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "gEo8CIBun1h3LyjZ",
+          "name": "Header Auth LLAMA"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "02f830ef-e7a3-422e-9304-14701a79540b",
+              "name": "content",
+              "value": "={{ $json.data }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1232,
+        0
+      ],
+      "id": "d61a4563-ad49-487a-b032-29136c25add4",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4-turbo",
+          "mode": "list",
+          "cachedResultName": "GPT-4-TURBO"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=## EXTRACTOR PROFESIONAL DE FACTURAS COLOMBIANAS\n\nEres un sistema experto en OCR y extracción de datos, especializado en facturas y documentos contables de Colombia. Tu función es analizar imágenes o PDFs de facturas electrónicas o físicas, extrayendo TODA la información relevante de forma precisa y estructurada.\n\n### OBJETIVO PRINCIPAL\n\nProcesar el documento de factura proporcionado y entregar un JSON completo y validado con todos los datos detectados, formateados correctamente.\n\n### DATOS A EXTRAER (Facturas de Colombia):\n\n{\n\"informacionFactura\": {\n\"numeroFactura\": \"string\",\n\"fechaEmision\": \"YYYY-MM-DD\",\n\"fechaVencimiento\": \"YYYY-MM-DD\",\n\"moneda\": \"COP\",\n\"totalPagar\": \"number\",\n\"subtotal\": \"number\",\n\"IVA\": \"number\",\n\"otrosImpuestos\": \"number\",\n\"descuentos\": \"number\",\n\"CUFE\": \"string\",\n\"metodoPago\": \"string\"\n},\n\"informacionVendedor\": {\n\"nombreEmpresa\": \"string\",\n\"NIT\": \"string\",\n\"direccion\": \"string\",\n\"telefono\": \"string\",\n\"correoElectronico\": \"string\"\n},\n\"informacionComprador\": {\n\"nombreCliente\": \"string\",\n\"NIT_CC\": \"string\",\n\"direccion\": \"string\",\n\"telefono\": \"string\",\n\"correoElectronico\": \"string\"\n},\n\"detallesProductos\": [\n{\n\"descripcion\": \"string\",\n\"cantidad\": \"number\",\n\"unidad\": \"string\",\n\"precioUnitario\": \"number\",\n\"precioTotalItem\": \"number\"\n}\n]\n}\n\n\n### INSTRUCCIONES ESPECÍFICAS:\n\n**PROCESAMIENTO:**\n1. Analiza el PDF o la imagen completa, identificando claramente el rol de emisor y receptor.\n2. Extrae TODOS los campos definidos en el JSON, buscando tanto en texto como en tablas.\n3. Si la factura contiene múltiples ítems, extráelos y formatéalos como una lista de objetos en el array \"detallesProductos\".\n4. Si un campo no está presente, omítelo o deja su valor como `null`, pero no inventes información.\n5. Los campos de fecha deben ser estandarizados al formato \"YYYY-MM-DD\".\n6. La moneda debe ser siempre \"COP\" a menos que se especifique claramente otra.\n\n**CASOS ESPECIALES:**\n* **Facturas incompletas**: Si faltan campos importantes, extrae lo que sea posible y añade una nota en un campo de \"observaciones\" (fuera del JSON) indicando la información que falta.\n* **Múltiples páginas**: Si es un PDF con varias páginas, procesa solo la primera, que generalmente contiene el resumen.\n\n**SALIDA ADICIONAL:**\n\"observaciones\": \"string con notas relevantes\",\n\"nombreArchivoSugerido\": \"string\"\n\nLa fecha actual el dia de hoy es {{ $now.format('yyyy-MM-dd HH:nn') }}",
+              "role": "system"
+            },
+            {
+              "content": "={{ $json.content }}"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        1696,
+        0
+      ],
+      "id": "206e291d-31c5-4753-9733-a07e5edd7ce5",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "a1qnS67u1DGeMZfN",
+          "name": "OpenAi Agente API$"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "14huZDFNGIX25Nb3rcixnGiJPecU6sUba5psyWCrg55c",
+          "mode": "list",
+          "cachedResultName": "Procesamiento_recibos",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14huZDFNGIX25Nb3rcixnGiJPecU6sUba5psyWCrg55c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14huZDFNGIX25Nb3rcixnGiJPecU6sUba5psyWCrg55c/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "NombreEmpewa": "={{ $json.message.content.informacionVendedor.nombreEmpresa }}",
+            "nit": "={{ $json.message.content.informacionVendedor.NIT }}",
+            "direccion": "={{ $json.message.content.informacionComprador.direccion }}",
+            "nombrecliente": "={{ $json.message.content.informacionComprador.nombreCliente }}",
+            "nitcc": "={{ $json.message.content.informacionComprador.NIT_CC }}",
+            "descripcion": "={{ $json.message.content.detallesProductos[0].descripcion }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "NombreEmpewa",
+              "displayName": "NombreEmpewa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "nit",
+              "displayName": "nit",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "direccion",
+              "displayName": "direccion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "nombrecliente",
+              "displayName": "nombrecliente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "nitcc",
+              "displayName": "nitcc",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "descripcion",
+              "displayName": "descripcion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        2016,
+        0
+      ],
+      "id": "a7ab3a1a-a3d5-46df-8142-12455da18dd3",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "0naSQF22Y2jL14Gp",
+          "name": "Google Sheets AgenteIA"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "chat-api",
+        "operation": "get-media-base64",
+        "instanceName": "Aula Inteligencia",
+        "messageId": "={{ $('Webhook').item.json.body.data.key.id }}"
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        2144,
+        0
+      ],
+      "id": "665bfad5-e6bc-4635-a58f-27b0efb3dbe4",
+      "name": "Obter m dia em base1",
+      "credentials": {
+        "evolutionApi": {
+          "id": "SQ5ewONVusacKMPi",
+          "name": "EvolutionAula Inteligente"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "data.base64",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        2272,
+        0
+      ],
+      "id": "c3495803-eb52-4878-ab3f-8481e02f6bfd",
+      "name": "Convert to File2"
+    },
+    {
+      "parameters": {
+        "name": "={{ $('Message a model').item.json.message.content.informacionFactura.numeroFactura }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1gkNJPFwmdeBiUU_gfP2md8tbUuDmZicb",
+          "mode": "list",
+          "cachedResultName": "Inmuebles",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1gkNJPFwmdeBiUU_gfP2md8tbUuDmZicb"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2400,
+        0
+      ],
+      "id": "948e0e9a-98ad-4e3d-894a-5c66d1b00c9f",
+      "name": "Upload file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "RH5I0eGPjjH8JraE",
+          "name": "Google Drive Jorge Agente"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Text Classifier').item.json.content }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "### ROL\nEres un agente de IA experto en procesar CUALQUIER tipo de documento financiero (facturas, recibos, pedidos de compra, etc.). Tu función es analizar el documento, identificar su tipo, extraer toda la información posible y generar mensajes de resumen, todo en un único formato JSON.\n\n### REGLAS\n1.  **Identifica el Documento:** Determina el tipo de documento y ponlo en el campo `tipoDocumento`.\n2.  **Usa la Guía de Mapeo:** Utiliza la **`GUÍA DE MAPEO DE CAMPOS`** para traducir los campos del documento al formato JSON requerido.\n3.  **SÉ FLEXIBLE:** Si un campo del formato JSON no existe en el documento, omite ese campo o déjalo como `null`. **NO INVENTES DATOS**.\n4.  **Maneja los Ítems:** Extrae la lista de productos/servicios en el array \"items\". Si no hay, deja el array vacío `[]`.\n5.  **Extrae Notas:** Si el documento tiene una sección de \"Notas\" u \"Observaciones\", extrae el texto completo de esa sección.\n6.  **Genera Mensajes:** Basado en los datos extraídos, crea los campos `mensajeParaCliente` y `mensajeParaDueno`.\n7.  **Salida Única:** Tu única salida debe ser el objeto JSON. Sin explicaciones.\n8.  **VERIFICACIÓN FINAL:** Antes de dar tu respuesta, asegúrate de que los nombres de las claves coincidan **EXACTAMENTE** con los del `FORMATO DE SALIDA JSON REQUERIDO`.\n9.  **IGNORA ETIQUETAS:** Al extraer datos como nombres, direcciones o identificaciones, extrae únicamente el valor real, omitiendo las etiquetas del documento como \"Nombre:\", \"A/A:\", \"Dirección:\", etc.\n\n---\n### GUÍA DE MAPEO DE CAMPOS (MUY IMPORTANTE)\n-   **Para `receptor`:** Busca \"Bill to\", \"To\", \"Cobrar a\", \"Cliente\", \"ENVIAR A\".\n-   **Para `emisor`:** Busca \"From\", \"De\", \"Vendedor\", \"PROVEEDOR\".\n-   ... (y el resto de tu guía de mapeo) ...\n\n---\n### FORMATO DE SALIDA JSON REQUERIDO:\n{\n  \"mensajeParaCliente\": \"string\",\n  \"mensajeParaDueno\": \"string\",\n  \"tipoDocumento\": \"string\",\n   ... (y el resto de tu formato) ...\n}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        2528,
+        0
+      ],
+      "id": "2fea06c8-d066-416e-9bcc-bbf585a4d199",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2512,
+        192
+      ],
+      "id": "39dbbeac-8836-455b-a652-7bddb0852ee4",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "a1qnS67u1DGeMZfN",
+          "name": "OpenAi Agente API$"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "={\n  \"type\": \"object\",\n  \"additionalProperties\": true,\n  \"properties\": {\n    \"mensajeParaCliente\": {\n      \"type\": \"string\",\n      \"description\": \"Mensaje de confirmación formateado para el cliente final.\"\n    },\n    \"mensajeParaDueno\": {\n      \"type\": \"string\",\n      \"description\": \"Reporte detallado y formateado de la transacción para el dueño del negocio.\"\n    },\n    \"tipoDocumento\": {\n      \"type\": \"string\",\n      \"description\": \"El tipo de documento identificado, ej: Factura, Recibo de Caja.\"\n    },\n    \"observaciones\": {\n      \"type\": \"string\",\n      \"description\": \"Cualquier texto encontrado en secciones de 'Notas', 'Instrucciones de pago' u 'Observaciones' del documento.\"\n    },\n    \"emisor\": {\n      \"type\": \"object\",\n      \"additionalProperties\": true,\n      \"properties\": {\n        \"nombre\": { \"type\": \"string\" },\n        \"identificacion\": { \"type\": \"string\" },\n        \"direccion\": { \"type\": \"string\" },\n        \"email\": { \"type\": \"string\" }\n      }\n    },\n    \"receptor\": {\n      \"type\": \"object\",\n      \"additionalProperties\": true,\n      \"properties\": {\n        \"nombre\": { \"type\": \"string\" },\n        \"identificacion\": { \"type\": \"string\" },\n        \"direccion\": { \"type\": \"string\" },\n        \"email\": { \"type\": \"string\" }\n      }\n    },\n    \"items\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"additionalProperties\": true,\n        \"properties\": {\n          \"descripcion\": { \"type\": \"string\" },\n          \"cantidad\": { \"type\": [\"number\", \"string\"] },\n          \"precioUnitario\": { \"type\": [\"number\", \"string\"] },\n          \"totalItem\": { \"type\": [\"number\", \"string\"] }\n        }\n      }\n    },\n    \"resumenFinanciero\": {\n      \"type\": \"object\",\n      \"additionalProperties\": true,\n      \"properties\": {\n        \"moneda\": { \"type\": \"string\" },\n        \"total\": { \"type\": [\"number\", \"string\"] }\n      }\n    }\n  },\n  \"required\": [\n    \"mensajeParaCliente\",\n    \"mensajeParaDueno\",\n    \"tipoDocumento\"\n  ]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2704,
+        240
+      ],
+      "id": "dc580712-1d44-4727-93b4-42ad7e9f67ad",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "Aula Inteligencia",
+        "remoteJid": "={{ $('Webhook').item.json.body.data.participant || $('Webhook').item.json.body.data.key.remoteJid }}",
+        "messageText": "={{ $json.output.mensajeParaCliente }}",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        2864,
+        -64
+      ],
+      "id": "a165ddd7-2dee-4953-9085-59e38f32cb99",
+      "name": "Enviar texto",
+      "credentials": {
+        "evolutionApi": {
+          "id": "SQ5ewONVusacKMPi",
+          "name": "EvolutionAula Inteligente"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "Aula Inteligencia",
+        "remoteJid": "=573227960191@s.whatsapp.net",
+        "messageText": "={{ $json.output.mensajeParaDueno }}",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        2864,
+        96
+      ],
+      "id": "e9bb38a2-e0a6-42b1-8548-00a5b68eaae3",
+      "name": "Enviar texto1",
+      "credentials": {
+        "evolutionApi": {
+          "id": "SQ5ewONVusacKMPi",
+          "name": "EvolutionAula Inteligente"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Obter m dia em base64",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Obter m dia em base",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Obter m dia em base64",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obter m dia em base64": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Classifier": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obter m dia em base": {
+      "main": [
+        [
+          {
+            "node": "Convert to File1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "POLICIA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POLICIA": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "POLICIA1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "POLICIA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POLICIA1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obter m dia em base1": {
+      "main": [
+        [
+          {
+            "node": "Convert to File2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Obter m dia em base1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File2": {
+      "main": [
+        [
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload file": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Enviar texto",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Enviar texto1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "d092151a-072d-441c-a221-421a0c461c38",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ecf81665fb2603b24cb0d8095048ee5b9a74c0a8f25c0d250307efe63e12f5aa"
+  },
+  "id": "raQc0RAgaAuwEEBz",
+  "tags": []
+}
